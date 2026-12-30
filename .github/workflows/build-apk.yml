@@ -12,6 +12,10 @@ jobs:
     name: Build Debug APK
     runs-on: ubuntu-latest
 
+defaults:
+   run:
+     working-directory: echo_hero
+     
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,10 +30,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
+          
       - name: Install npm dependencies
         run: npm install
 
