@@ -1,0 +1,21 @@
+{
+  "name": "eco-hero-game",
+  "version": "1.0.0",
+  "description": "Eco-Hero: Penyelamat Lingkungan - Game board edukasi berbasis web & Android (Capacitor)",
+  "private": true,
+  "scripts": {
+    "sync:web": "node scripts/copy-web.mjs",
+    "android:configure": "node scripts/configure-android.mjs",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npm run sync:web && npx cap sync android",
+    "cap:prepare": "npm run sync:web && (node -e \"process.exit(require('fs').existsSync('android') ? 0 : 1)\" || npx cap add android) && npx cap sync android && npm run android:configure"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

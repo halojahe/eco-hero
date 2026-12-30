@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco-Hero: Penyelamat Lingkungan</title>
+  <meta name="theme-color" content="#22a06b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="Assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Optional Portrait Mode Hint (shown only on mobile portrait) -->
+    <div class="rotate-hint" role="status">
+      🔄 Putar HP ke mode landscape untuk pengalaman bermain terbaik
+    </div>
+
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <img src="Assets/echo_point.png" alt="Logo Eco-Hero" />
+        </div>
+        <div class="brand-text">
+          <h1>Eco-Hero: Penyelamat Lingkungan</h1>
+          <p class="subtitle">Putar spinner, jawab kuis lingkungan, dan capai petak FINISH!</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="secondary-btn menu-btn" id="menuBtn" type="button" title="Kembali ke Menu Utama">
+          <span class="menu-btn-label">⌂ Menu</span>
+          <span class="menu-btn-short" aria-hidden="true">⌂</span>
+        </button>
+        <div class="turn-pill" id="headerTurnPill">
+          <span class="turn-dot" id="headerTurnDot"></span>
+          <span id="headerTurnLabel">Giliran: Hijau</span>
+        </div>
+        <button class="secondary-btn rules-btn" id="rulesBtn" type="button" title="Aturan Main">
+          <span class="rules-btn-label">? Aturan Main</span>
+          <span class="rules-btn-short" aria-hidden="true">?</span>
+        </button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="Aktifkan/Matikan Suara" aria-label="Toggle suara">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button class="secondary-btn" id="resetGameBtn" type="button">
+          ↻ Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Layout -->
+    <main class="game-layout">
+      <!-- Left: Game Board Area -->
+      <section class="board-panel" aria-label="Papan Permainan">
+        <div class="board-card">
+          <div class="board-stage" id="boardStage">
+            <img src="Assets/map.png" alt="Papan permainan Eco-Hero" class="board-map" draggable="false" />
+
+            <!-- Interactive Tile Markers (for crisp step feedback) -->
+            <div class="tiles-layer" id="tilesLayer" aria-hidden="true"></div>
+
+            <!-- 4 Player Pawns Layer -->
+            <div class="pawns-layer" id="pawnsLayer"></div>
+
+            <!-- Floating Toast Feedback on Board -->
+            <div class="board-toast" id="boardToast" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Compact Path Preview Strip using road.png -->
+          <div class="road-strip">
+            <div class="road-strip-thumb">
+              <img src="Assets/road.png" alt="Referensi jalur permainan Eco-Hero" draggable="false" />
+            </div>
+            <div class="road-legend">
+              <span class="legend-item"><i class="dot dot-start"></i> Start (0)</span>
+              <span class="legend-item"><i class="dot dot-bonus"></i> Menanam Pohon (+1)</span>
+              <span class="legend-item"><i class="dot dot-danger"></i> Limbah Plastik (-1)</span>
+              <span class="legend-item"><i class="dot dot-extra"></i> Tenaga Surya (Ekstra)</span>
+              <span class="legend-item"><i class="dot dot-finish"></i> Finish (25)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Spinner & Player Scoreboard Sidebar -->
+      <aside class="side-panel">
+        <!-- Spinner Card -->
+        <section class="card spinner-card" aria-label="Spinner Angka">
+          <div class="card-header">
+            <h2>🎡 Spinner Eco</h2>
+            <span class="spin-badge" id="spinResultBadge">Siap Putar!</span>
+          </div>
+
+          <div class="spinner-wrapper">
+            <button class="spinner-stage" id="spinnerClickArea" type="button" title="Klik untuk memutar spinner!" aria-label="Putar spinner">
+              <img
+                src="Assets/spinner_wheel.png"
+                alt="Roda spinner angka 1 sampai 10"
+                class="spinner-wheel"
+                id="spinnerWheel"
+                draggable="false"
+              />
+              <img
+                src="Assets/jarum.png"
+                alt="Jarum penunjuk spinner"
+                class="spinner-needle"
+                id="spinnerNeedle"
+                draggable="false"
+              />
+              <span class="spinner-hub" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <button class="primary-btn spin-btn" id="spinBtn" type="button">
+            ✨ Putar Spinner (1–10)
+          </button>
+
+          <div class="points-guide">
+            <div class="guide-chip guide-hijau"><strong>Hijau (Mudah)</strong><span>+1 poin</span></div>
+            <div class="guide-chip guide-kuning"><strong>Kuning (Sedang)</strong><span>+2 poin</span></div>
+            <div class="guide-chip guide-merah"><strong>Merah (Sulit)</strong><span>+3 poin</span></div>
+          </div>
+        </section>
+
+        <!-- Scoreboard Card -->
+        <section class="card players-card" aria-label="Skor Pemain">
+          <div class="card-header">
+            <h2>🏅 Pemain &amp; Eco-Points</h2>
+            <span class="mini-hint">Modal awal: 2</span>
+          </div>
+          <ul class="player-list" id="playerList"></ul>
+        </section>
+
+        <!-- Compact Activity Log -->
+        <section class="card log-card" aria-label="Riwayat Giliran">
+          <div class="card-header">
+            <h2>📜 Aktivitas Terakhir</h2>
+          </div>
+          <div class="activity-log" id="activityLog"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Quiz Popup Modal -->
+  <div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle" hidden>
+    <div class="modal-card quiz-card">
+      <div class="quiz-top">
+        <div class="quiz-meta">
+          <span class="quiz-player-tag" id="quizPlayerTag">Pemain Hijau</span>
+          <span class="quiz-reward-tag" id="quizRewardTag">Spin 5 • Hadiah +2 Eco-Points</span>
+        </div>
+        <div class="timer-pill" id="quizTimerPill">
+          ⏱️ <span id="quizTimerText">15</span>d
+        </div>
+      </div>
+
+      <div class="timer-track" aria-hidden="true">
+        <div class="timer-bar" id="quizTimerBar"></div>
+      </div>
+
+      <div class="quiz-body">
+        <div class="quiz-deck-info">
+          <span class="quiz-number" id="quizNumberLabel">Deck 1</span>
+          <span class="quiz-level-badge" id="quizLevelBadge">Mudah</span>
+          <span class="quiz-topic-badge" id="quizTopicBadge">Sampah &amp; Kebersihan</span>
+        </div>
+        <h3 class="quiz-question" id="quizTitle">Memuat pertanyaan...</h3>
+
+        <div class="quiz-options" id="quizOptions"></div>
+
+        <div class="quiz-feedback" id="quizFeedback" hidden>
+          <p class="feedback-title" id="feedbackTitle"></p>
+          <div class="did-you-know" id="didYouKnowBox" hidden>
+            <span class="dyk-label">💡 Tahukah Kamu?</span>
+            <p class="dyk-text" id="didYouKnowText"></p>
+          </div>
+          <p class="feedback-desc" id="feedbackDesc"></p>
+          <button class="primary-btn continue-btn" id="quizContinueBtn" type="button">
+            Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay (First screen when app opens) -->
+  <div class="modal-backdrop main-menu-overlay" id="mainMenuOverlay" role="dialog" aria-modal="true" aria-labelledby="mainMenuTitle">
+    <div class="modal-card main-menu-card">
+      <div class="menu-hero">
+        <div class="menu-logo-ring" aria-hidden="true">
+          <img src="Assets/echo_point.png" alt="Logo Eco-Hero" />
+        </div>
+        <div class="menu-pawns-strip" aria-hidden="true">
+          <span class="menu-pawn-dot" style="background: linear-gradient(135deg, #4ade80, #16a34a);">
+            <img src="Assets/pion_hijau.png" alt="" />
+          </span>
+          <span class="menu-pawn-dot" style="background: linear-gradient(135deg, #60a5fa, #2563eb);">
+            <img src="Assets/pion_biru.png" alt="" />
+          </span>
+          <span class="menu-pawn-dot" style="background: linear-gradient(135deg, #fb923c, #ea580c);">
+            <img src="Assets/pion_orange.png" alt="" />
+          </span>
+          <span class="menu-pawn-dot" style="background: linear-gradient(135deg, #f87171, #dc2626);">
+            <img src="Assets/pion_merah.png" alt="" />
+          </span>
+        </div>
+        <h2 id="mainMenuTitle">Eco-Hero:<br /><span>Penyelamat Lingkungan</span></h2>
+        <p class="menu-tagline">Putar spinner, jawab kuis seru, dan jadilah Eco-Hero Master!</p>
+      </div>
+
+      <div class="menu-actions">
+        <button class="primary-btn menu-action-btn" id="menuStartBtn" type="button">
+          🚀 Mulai
+        </button>
+        <button class="secondary-btn menu-action-btn menu-btn-settings" id="menuSettingsBtn" type="button">
+          ⚙️ Pengaturan
+        </button>
+        <button class="secondary-btn menu-action-btn menu-btn-exit" id="menuExitBtn" type="button">
+          🚪 Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Pengaturan) -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="modal-card settings-card">
+      <div class="rules-header">
+        <div class="rules-header-icon settings-icon" aria-hidden="true">⚙️</div>
+        <div>
+          <h2 id="settingsTitle">Pengaturan</h2>
+          <p class="rules-subtitle">Atur suara dan lihat aturan permainan</p>
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <strong>🔊 Efek Suara (SFX)</strong>
+            <span>Efek suara spinner, kuis, &amp; petak spesial</span>
+          </div>
+          <button class="switch-btn is-on" id="settingsSoundToggle" type="button" role="switch" aria-checked="true">
+            <span class="switch-label" id="settingsSoundLabel">ON</span>
+            <span class="switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="settings-row settings-row-stack">
+          <div class="settings-row-text">
+            <strong>⏱️ Timer Kuis</strong>
+            <span>Durasi countdown saat kartu kuis muncul</span>
+          </div>
+          <div class="segmented-group" id="timerSettingGroup" role="group" aria-label="Pilih durasi timer kuis">
+            <button type="button" class="seg-btn" data-timer="10">10 dtk</button>
+            <button type="button" class="seg-btn is-active" data-timer="15">15 dtk</button>
+            <button type="button" class="seg-btn" data-timer="25">25 dtk</button>
+          </div>
+        </div>
+
+        <div class="settings-row settings-row-stack">
+          <div class="settings-row-text">
+            <strong>🏆 Target Menang</strong>
+            <span>Syarat Eco-Points untuk masuk petak FINISH</span>
+          </div>
+          <div class="segmented-group" id="targetSettingGroup" role="group" aria-label="Pilih target menang Eco-Points">
+            <button type="button" class="seg-btn" data-target="10">10 Poin</button>
+            <button type="button" class="seg-btn" data-target="15">15 Poin</button>
+            <button type="button" class="seg-btn is-active" data-target="20">20 Poin</button>
+          </div>
+        </div>
+
+        <button class="secondary-btn settings-rules-btn" id="settingsRulesBtn" type="button">
+          📖 Lihat Aturan Main
+        </button>
+      </div>
+
+      <button class="primary-btn" id="closeSettingsBtn" type="button">
+        Selesai
+      </button>
+
+      <p class="settings-credits">Eco-Hero • Versi Digital</p>
+    </div>
+  </div>
+
+  <!-- Exit Confirmation Modal -->
+  <div class="modal-backdrop" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitTitle" hidden>
+    <div class="modal-card confirm-card">
+      <div class="confirm-icon" id="exitIcon" aria-hidden="true">👋</div>
+      <h2 id="exitTitle">Yakin ingin keluar dari Eco-Hero?</h2>
+      <p class="confirm-desc" id="exitDesc">Kamu bisa kembali bermain kapan saja untuk menyelamatkan lingkungan.</p>
+
+      <div class="confirm-actions" id="exitActions">
+        <button class="secondary-btn confirm-btn" id="cancelExitBtn" type="button">
+          Batal
+        </button>
+        <button class="primary-btn confirm-btn danger-btn" id="confirmExitBtn" type="button">
+          Keluar
+        </button>
+      </div>
+
+      <div class="confirm-actions" id="exitDoneActions" hidden>
+        <button class="primary-btn confirm-btn" id="backToMenuAfterExitBtn" type="button">
+          Kembali ke Menu Utama
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Return to Menu Modal -->
+  <div class="modal-backdrop" id="confirmMenuModal" role="dialog" aria-modal="true" aria-labelledby="confirmMenuTitle" hidden>
+    <div class="modal-card confirm-card">
+      <div class="confirm-icon" aria-hidden="true">⌂</div>
+      <h2 id="confirmMenuTitle">Kembali ke Menu Utama?</h2>
+      <p class="confirm-desc">Progres permainan saat ini akan dihentikan. Yakin ingin kembali ke Menu Utama?</p>
+      <div class="confirm-actions">
+        <button class="secondary-btn confirm-btn" id="cancelReturnMenuBtn" type="button">
+          Batal
+        </button>
+        <button class="primary-btn confirm-btn" id="confirmReturnMenuBtn" type="button">
+          Ya, ke Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Pemain (Lobby) Modal -->
+  <div class="modal-backdrop" id="lobbyModal" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle" hidden>
+    <div class="modal-card lobby-card">
+      <div class="lobby-header">
+        <div class="lobby-logo" aria-hidden="true">
+          <img src="Assets/echo_point.png" alt="Logo Eco-Hero" />
+        </div>
+        <div>
+          <h2 id="lobbyTitle">Setup Pemain</h2>
+          <p class="lobby-subtitle">Isi nama untuk tiap pion. Kosongkan jika ingin memakai nama warna default.</p>
+        </div>
+      </div>
+
+      <form id="lobbyForm" class="lobby-form" autocomplete="off">
+        <div class="lobby-inputs">
+          <label class="lobby-row">
+            <span class="lobby-pawn" style="background: linear-gradient(135deg, #4ade80, #16a34a);">
+              <img src="Assets/pion_hijau.png" alt="Pion Hijau" />
+            </span>
+            <span class="lobby-field">
+              <span class="lobby-color-label">Pion Hijau</span>
+              <input type="text" id="nameInputHijau" maxlength="16" placeholder="Default: Hijau" />
+            </span>
+          </label>
+
+          <label class="lobby-row">
+            <span class="lobby-pawn" style="background: linear-gradient(135deg, #60a5fa, #2563eb);">
+              <img src="Assets/pion_biru.png" alt="Pion Biru" />
+            </span>
+            <span class="lobby-field">
+              <span class="lobby-color-label">Pion Biru</span>
+              <input type="text" id="nameInputBiru" maxlength="16" placeholder="Default: Biru" />
+            </span>
+          </label>
+
+          <label class="lobby-row">
+            <span class="lobby-pawn" style="background: linear-gradient(135deg, #fb923c, #ea580c);">
+              <img src="Assets/pion_orange.png" alt="Pion Oranye" />
+            </span>
+            <span class="lobby-field">
+              <span class="lobby-color-label">Pion Oranye</span>
+              <input type="text" id="nameInputOranye" maxlength="16" placeholder="Default: Oranye" />
+            </span>
+          </label>
+
+          <label class="lobby-row">
+            <span class="lobby-pawn" style="background: linear-gradient(135deg, #f87171, #dc2626);">
+              <img src="Assets/pion_merah.png" alt="Pion Merah" />
+            </span>
+            <span class="lobby-field">
+              <span class="lobby-color-label">Pion Merah</span>
+              <input type="text" id="nameInputMerah" maxlength="16" placeholder="Default: Merah" />
+            </span>
+          </label>
+        </div>
+
+        <button class="primary-btn" id="startGameBtn" type="submit">
+          🚀 Mulai Permainan
+        </button>
+        <button class="text-back-btn" id="lobbyBackBtn" type="button">
+          ← Kembali ke Menu Utama
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Turn Order Reveal Modal -->
+  <div class="modal-backdrop" id="turnOrderModal" role="dialog" aria-modal="true" aria-labelledby="turnOrderTitle" hidden>
+    <div class="modal-card order-card">
+      <div class="order-icon" id="turnOrderIcon" aria-hidden="true">🎲</div>
+      <h2 id="turnOrderTitle">Mengacak Urutan Giliran...</h2>
+      <p class="order-summary" id="turnOrderSummary"></p>
+      <ol class="order-list" id="turnOrderList"></ol>
+      <button class="primary-btn" id="confirmOrderBtn" type="button" disabled>
+        ⏳ Mengacak...
+      </button>
+    </div>
+  </div>
+
+  <!-- Special Tile Event Modal -->
+  <div class="modal-backdrop" id="specialTileModal" role="dialog" aria-modal="true" aria-labelledby="specialTileTitle" hidden>
+    <div class="modal-card special-card" id="specialTileCard">
+      <div class="special-icon-wrap" aria-hidden="true">
+        <span class="special-icon" id="specialTileIcon">🌳</span>
+      </div>
+      <span class="special-badge" id="specialTileBadge">+1 Eco-Point</span>
+      <h2 id="specialTileTitle">Kamu Menginjak Petak Menanam Pohon!</h2>
+      <p class="special-desc" id="specialTileDesc"></p>
+      <button class="primary-btn special-btn" id="specialTileBtn" type="button">
+        Lanjutkan!
+      </button>
+    </div>
+  </div>
+
+  <!-- Rules Modal (Aturan Main) -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+    <div class="modal-card rules-card">
+      <div class="rules-header">
+        <div class="rules-header-icon" aria-hidden="true">📖</div>
+        <div>
+          <h2 id="rulesTitle">Aturan Main Eco-Hero</h2>
+          <p class="rules-subtitle">Ringkasan aturan versi digital</p>
+        </div>
+      </div>
+
+      <div class="rules-sections">
+        <div class="rule-item">
+          <h3>🔄 Alur Giliran</h3>
+          <p>Putar spinner → warna hasil spin menentukan kartu &amp; tingkat kesulitan → jawab dalam <strong id="rulesTimerText">15 detik</strong>. Jika <strong>benar</strong>, pion maju sesuai angka spinner &amp; dapat poin sesuai warna kartu; jika <strong>salah</strong> atau waktu habis, pion diam.</p>
+        </div>
+
+        <div class="rule-item">
+          <h3>🎨 Warna Kartu &amp; Poin</h3>
+          <div class="rule-chips">
+            <span class="rule-chip chip-hijau">Hijau (Mudah) = +1 poin</span>
+            <span class="rule-chip chip-kuning">Kuning (Sedang) = +2 poin</span>
+            <span class="rule-chip chip-merah">Merah (Sulit) = +3 poin</span>
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <h3>⭐ Petak Spesial</h3>
+          <ul class="rule-list">
+            <li><strong>🌳 Tanam Pohon:</strong> +1 Eco-Point.</li>
+            <li><strong>☣️ Limbah Plastik:</strong> -1 Eco-Point (tidak minus jika 0).</li>
+            <li><strong>☀️ Pembangkit Listrik Surya:</strong> Ekstra 1 giliran spin.</li>
+          </ul>
+        </div>
+
+        <div class="rule-item rule-item-win">
+          <h3>🏆 Syarat Menang (Versi Digital)</h3>
+          <p>Capai petak <strong>FINISH</strong> dengan minimal <strong id="rulesWinTargetText">20 Eco-Points</strong>. Jika kelebihan langkah atau poin belum cukup, pion akan <strong>memantul mundur</strong> dari petak FINISH.</p>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="closeRulesBtn" type="button">
+        Mengerti / Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle" hidden>
+    <div class="modal-card victory-card">
+      <div class="victory-trophy" aria-hidden="true">🏆</div>
+      <h2 id="victoryTitle">Selamat! Eco-Hero Master!</h2>
+      <p class="victory-subtitle" id="victorySubtitle"></p>
+
+      <div class="victory-standings" id="victoryStandings"></div>
+
+      <button class="primary-btn" id="playAgainBtn" type="button">
+        🎮 Main Lagi
+      </button>
+    </div>
+  </div>
+
+  <script src="questions.js?v=2"></script>
+  <script src="game.js?v=2"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Service worker requires HTTPS or localhost
+        });
+      });
+    }
+  </script>
+</body>
+</html>
